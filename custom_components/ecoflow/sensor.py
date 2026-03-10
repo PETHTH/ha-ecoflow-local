@@ -5,10 +5,17 @@ import reactivex.operators as ops
 from homeassistant.components.sensor import (SensorDeviceClass, SensorEntity,
                                              SensorStateClass)
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import (ELECTRIC_CURRENT_AMPERE,
-                                 ELECTRIC_POTENTIAL_VOLT, ENERGY_WATT_HOUR,
-                                 FREQUENCY_HERTZ, PERCENTAGE, POWER_WATT,
-                                 TEMP_CELSIUS)
+from homeassistant.const import PERCENTAGE
+from homeassistant.const import (UnitOfElectricCurrent, UnitOfElectricPotential,
+                                 UnitOfEnergy, UnitOfFrequency, UnitOfPower,
+                                 UnitOfTemperature)
+
+ELECTRIC_CURRENT_AMPERE = UnitOfElectricCurrent.AMPERE
+ELECTRIC_POTENTIAL_VOLT = UnitOfElectricPotential.VOLT
+ENERGY_WATT_HOUR = UnitOfEnergy.WATT_HOUR
+FREQUENCY_HERTZ = UnitOfFrequency.HERTZ
+POWER_WATT = UnitOfPower.WATT
+TEMP_CELSIUS = UnitOfTemperature.CELSIUS
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback

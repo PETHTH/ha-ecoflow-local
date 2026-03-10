@@ -2,7 +2,11 @@ from typing import Any
 
 from homeassistant.components.number import NumberEntity
 from homeassistant.config_entries import ConfigEntry
-from homeassistant.const import ELECTRIC_CURRENT_AMPERE, PERCENTAGE, POWER_WATT
+from homeassistant.const import PERCENTAGE
+from homeassistant.const import UnitOfElectricCurrent, UnitOfPower
+
+ELECTRIC_CURRENT_AMPERE = UnitOfElectricCurrent.AMPERE
+POWER_WATT = UnitOfPower.WATT
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
