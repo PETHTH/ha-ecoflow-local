@@ -1,10 +1,11 @@
 from datetime import timedelta
+from itertools import cycle
 from typing import Any, Callable, Optional, TypeVar, cast
 
 import reactivex.operators as ops
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_MAC, Platform
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers import event
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC
 from homeassistant.helpers.device_registry import async_get as async_get_dr
@@ -14,7 +15,7 @@ from reactivex import Observable, Subject, compose, throw
 from reactivex.subject.replaysubject import ReplaySubject
 
 from . import ecoflow as ef
-from .ecoflow import receive
+from .ecoflow import receive, send
 from .ecoflow.rxtcp import RxTcpAutoConnection
 
 CONF_PRODUCT = "product"
@@ -133,6 +134,7 @@ class HassioEcoFlowClient:
 
         self.disconnected = Subject[Optional[int]]()
 
+        @callback
         def _disconnected(*args):
             self.__disconnected = None
             self.tcp.reconnect()
@@ -190,7 +192,28 @@ class HassioEcoFlowClient:
             self.diagnostics["mppt"] = data
         self.mppt.subscribe(mppt_updated)
 
+        self._stop_polling = None
+        if self.product == 5:  # First-generation RIVER and RIVER Max
+            status_requests = cycle((
+                send.get_pd, send.get_ems_main, send.get_inverter, send.get_ems_extra
+            ))
+
+            @callback
+            def poll_river_status(_now):
+                request = next(status_requests)
+                if request != send.get_ems_extra or self.__extra_connected:
+                    self.tcp.write_if_connected(request())
+
+            self._stop_polling = event.async_track_time_interval(
+                hass, poll_river_status, timedelta(seconds=2)
+            )
+
     async def close(self):
+        if self._stop_polling:
+            self._stop_polling()
+        if self.__disconnected:
+            self.__disconnected()
+            self.__disconnected = None
         self.tcp.close()
         await self.tcp.wait_closed()
 
