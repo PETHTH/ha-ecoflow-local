@@ -1,8 +1,8 @@
-# ha-ecoflow-local
+# EcoFlow RIVER local integration for Home Assistant
 
 A Home Assistant custom integration for EcoFlow power stations using **local TCP communication only** — no cloud account, no internet required.
 
-This is a modernized fork of [vwt12eh8/hassio-ecoflow](https://github.com/vwt12eh8/hassio-ecoflow) updated to work with Home Assistant 2024.x and later (tested on 2026.3.1).
+This version builds on [iTechMedic/ha-ecoflow-local](https://github.com/iTechMedic/ha-ecoflow-local). On a first-generation RIVER or RIVER Max it requests battery and power readings every eight seconds over the existing local connection. The requests also cover the inverter, main battery and attached extra battery. The polling client and decoder were verified with an original RIVER Max.
 
 ---
 
@@ -44,7 +44,13 @@ You should see: `Connection to <device-ip> port 8055 [tcp] succeeded!`
 
 ## Installation
 
-### Via HACS (recommended)
+### From a public GitHub repository
+
+Use [Open EcoFlow RIVER Local in Home Assistant](https://my.home-assistant.io/redirect/hacs_repository/?owner=PETHTH&repository=ha-ecoflow-local&category=integration) to open this repository in your own Home Assistant.
+
+On Home Assistant 2026.11 or later, open **Settings → Marketplace → Add from link** and paste the URL of this repository. Select **Integration** if prompted, then install it. Restart Home Assistant if requested.
+
+### Via HACS on older Home Assistant versions
 
 1. Open HACS in Home Assistant
 2. Go to **Integrations** → three-dot menu → **Custom repositories**
@@ -160,7 +166,7 @@ The integration communicates with EcoFlow devices over a **binary TCP protocol**
 - Payload integrity: CRC16
 - Some packets use XOR deobfuscation
 - Communication is **bidirectional** (push from device + commands to device)
-- `iot_class: local_push` — no polling, real-time updates
+- On the original RIVER series with product ID 5, read-only status requests run in rotation. Other supported models use the upstream reporting behavior.
 
 ---
 
