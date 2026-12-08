@@ -54,6 +54,10 @@ class RxTcpAutoConnection:
     def write(self, data: bytes):
         self.__tx.write(data)
 
+    def write_if_connected(self, data: bytes):
+        if self.__is_open and self.__tx and not self.__tx.is_closing():
+            self.write(data)
+
     async def __loop(self):
         while self.__is_open:
             _LOGGER.debug(f"connecting {self.host}")
